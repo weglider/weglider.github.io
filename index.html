@@ -16,21 +16,21 @@
   html,body{
     margin:0;height:100%;background:var(--bg);color:var(--txt);
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
-    overflow:hidden;user-select:none;-webkit-user-select:none;
-    overscroll-behavior:none;
+    overflow:hidden;user-select:none;-webkit-user-select:none;overscroll-behavior:none;
   }
   #app{
     height:100vh;height:100dvh;display:flex;flex-direction:column;
-    padding:8px;
-    padding-bottom:calc(8px + env(safe-area-inset-bottom));
-    gap:8px;
+    padding:8px;padding-bottom:calc(8px + env(safe-area-inset-bottom));gap:8px;
   }
   .topbar{
     display:flex;align-items:center;justify-content:space-between;
     font-size:13px;color:var(--dim);padding:0 4px;flex:0 0 auto;
   }
   .topbar b{color:var(--txt);letter-spacing:.5px;font-size:14px;}
-  #decks{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;overflow-y:auto;-webkit-overflow-scrolling:touch;}
+  #decks{
+    flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;
+    overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+  }
 
   .deck{
     background:linear-gradient(180deg,var(--panel),var(--panel2));
@@ -58,14 +58,15 @@
     display:block;border:1px solid #1a1a2a;
   }
 
+  /* --- слайдеры: touch-action:none убирает конфликт с прокруткой --- */
   input[type=range]{
-    -webkit-appearance:none;appearance:none;width:100%;height:22px;
-    background:transparent;margin:0;display:block;
+    -webkit-appearance:none;appearance:none;width:100%;height:24px;
+    background:transparent;margin:0;display:block;touch-action:none;
   }
   input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:#26263a;}
   input[type=range]::-webkit-slider-thumb{
-    -webkit-appearance:none;width:20px;height:20px;border-radius:50%;
-    background:var(--accent);margin-top:-7px;
+    -webkit-appearance:none;width:22px;height:22px;border-radius:50%;
+    background:var(--accent);margin-top:-8px;
     box-shadow:0 0 10px rgba(124,77,255,.7);border:2px solid rgba(255,255,255,.15);
   }
   input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:#26263a;}
@@ -88,16 +89,27 @@
   .btn.load{background:rgba(124,77,255,.16);border-color:#3a2b6b;color:#c9b6ff;}
   .btn.play{width:52px;padding:7px 0;font-size:16px;background:rgba(52,211,153,.14);border-color:#1e5b45;color:#64e6b0;}
   .btn.play.on{background:rgba(248,113,113,.16);border-color:#6b2b2b;color:#ff9b9b;}
-  .btn.tog.on{background:rgba(124,77,255,.22);border-color:#4a3a8b;color:#c9b6ff;}
+  .btn.on{
+    background:rgba(124,77,255,.26);border-color:#4a3a8b;color:#c9b6ff;
+    box-shadow:0 0 8px rgba(124,77,255,.5);
+  }
   .btn.flash{background:rgba(52,211,153,.28) !important;border-color:#1e5b45 !important;color:#8ff5c8 !important;}
 
   .sliders{display:flex;gap:8px;flex:0 0 auto;}
   .sl{flex:1;min-width:0;}
-  .sl-head{display:flex;justify-content:space-between;font-size:10px;color:var(--dim);letter-spacing:.6px;margin-bottom:-2px;}
+  .sl-head{display:flex;justify-content:space-between;font-size:10px;color:var(--dim);letter-spacing:.6px;margin-bottom:-4px;}
   .sl-head span:last-child{color:var(--txt);font-variant-numeric:tabular-nums;}
 
-  .toggles{display:flex;gap:6px;flex:0 0 auto;}
-  .toggles .btn{flex:1;padding:6px 0;font-size:10px;}
+  /* --- сетка кнопок: 3 колонки × 2 ряда, ничего не налезает --- */
+  .toggles{
+    display:grid;
+    grid-template-columns:repeat(3, minmax(0,1fr));
+    gap:6px;flex:0 0 auto;
+  }
+  .toggles .btn{
+    padding:6px 2px;font-size:10px;min-width:0;
+    overflow:hidden;text-overflow:ellipsis;text-align:center;
+  }
 
   .mixer{
     flex:0 0 auto;background:linear-gradient(180deg,var(--panel),var(--panel2));
@@ -158,10 +170,12 @@
       </div>
 
       <div class="toggles">
-        <button class="btn tog" id="lockA">KEY LOCK</button>
+        <button class="btn" id="lockA">KEY LOCK</button>
         <button class="btn" id="syncA">SYNC</button>
         <button class="btn" id="resetA">RESET</button>
         <button class="btn" id="cloneA">CLONE →B</button>
+        <button class="btn" id="flangerA">FLANGER</button>
+        <button class="btn" id="phaserA">PHASER</button>
       </div>
     </section>
 
@@ -194,10 +208,12 @@
       </div>
 
       <div class="toggles">
-        <button class="btn tog" id="lockB">KEY LOCK</button>
+        <button class="btn" id="lockB">KEY LOCK</button>
         <button class="btn" id="syncB">SYNC</button>
         <button class="btn" id="resetB">RESET</button>
         <button class="btn" id="cloneB">CLONE →A</button>
+        <button class="btn" id="flangerB">FLANGER</button>
+        <button class="btn" id="phaserB">PHASER</button>
       </div>
     </section>
   </div>
@@ -215,12 +231,11 @@
     </div>
   </div>
 
-  <div class="hint">кроссфейдер — «screwed»-переходы · A/B — мгновенный кат · CLONE — трек на вторую деку</div>
+  <div class="hint">FLANGER/PHASER — эффекты на деке · CLONE — мгновенный старт на второй деке</div>
 
-  <audio id="audioA" preload="auto" playsinline></audio>
-  <audio id="audioB" preload="auto" playsinline></audio>
+  <audio id="audioA" preload="auto" playsinline webkit-playsinline></audio>
+  <audio id="audioB" preload="auto" playsinline webkit-playsinline></audio>
 
-  <!-- accept покрывает все ходовые аудиоформаты + iPhone (m4a/aac/caf/aiff) -->
   <input type="file" id="fileA" hidden
     accept="audio/*,.mp3,.m4a,.m4b,.aac,.wav,.aif,.aiff,.caf,.ogg,.oga,.opus,.flac,.weba,.amr,.mp4" />
   <input type="file" id="fileB" hidden
@@ -239,6 +254,7 @@
   const tg = window.Telegram && window.Telegram.WebApp;
   if (tg) {
     try { tg.ready(); tg.expand(); } catch (e) {}
+    try { tg.disableVerticalSwipes && tg.disableVerticalSwipes(); } catch (e) {}
     try {
       tg.setHeaderColor && tg.setHeaderColor('#08080f');
       tg.setBackgroundColor && tg.setBackgroundColor('#08080f');
@@ -255,7 +271,17 @@
 
   const master = ctx.createGain();
   master.gain.value = 1;
-  master.connect(ctx.destination);
+
+  // мягкий лимитер — страхует от клиппинга при включённых эффектах
+  const limiter = ctx.createDynamicsCompressor();
+  limiter.threshold.value = -3;
+  limiter.knee.value = 6;
+  limiter.ratio.value = 12;
+  limiter.attack.value = 0.003;
+  limiter.release.value = 0.25;
+
+  master.connect(limiter);
+  limiter.connect(ctx.destination);
 
   /* ---- AudioWorklet: гранулярный питч-шифтер ---- */
   const WORKLET_CODE = `
@@ -350,6 +376,86 @@
   }
 
   /* ============================================================
+     ЭФФЕКТЫ: FLANGER / PHASER
+     ============================================================ */
+  function createFlangerNode() {
+    const input  = ctx.createGain();
+    const output = ctx.createGain();
+    const dry    = ctx.createGain();
+    const wet    = ctx.createGain();
+    const delay  = ctx.createDelay(0.05);
+    const fb     = ctx.createGain();
+    const lfo    = ctx.createOscillator();
+    const lfoG   = ctx.createGain();
+
+    lfo.type = 'sine';
+    lfo.frequency.value = 0.3;
+    lfoG.gain.value = 0.0025;
+    delay.delayTime.value = 0.005;
+    fb.gain.value = 0;
+    dry.gain.value = 1;
+    wet.gain.value = 0;
+
+    lfo.connect(lfoG).connect(delay.delayTime);
+    lfo.start();
+
+    input.connect(dry).connect(output);
+    input.connect(delay);
+    delay.connect(fb).connect(delay);   // feedback-петля
+    delay.connect(wet).connect(output);
+
+    return {
+      input, output, dry, wet, fb,
+      on()  { dry.gain.value = 0.55; wet.gain.value = 0.55; fb.gain.value = 0.45; },
+      off() { dry.gain.value = 1;    wet.gain.value = 0;    fb.gain.value = 0;    }
+    };
+  }
+
+  function createPhaserNode() {
+    const input  = ctx.createGain();
+    const output = ctx.createGain();
+    const dry    = ctx.createGain();
+    const wet    = ctx.createGain();
+    const fb     = ctx.createGain();
+    const lfo    = ctx.createOscillator();
+    const lfoG   = ctx.createGain();
+
+    const NUM = 4;
+    const stages = [];
+    lfo.type = 'sine';
+    lfo.frequency.value = 0.4;
+    lfoG.gain.value = 700;
+
+    for (let i = 0; i < NUM; i++) {
+      const ap = ctx.createBiquadFilter();
+      ap.type = 'allpass';
+      ap.frequency.value = 300 * (i + 1);
+      ap.Q.value = 0.6;
+      stages.push(ap);
+      lfoG.connect(ap.frequency);
+    }
+    lfo.connect(lfoG);
+    lfo.start();
+
+    dry.gain.value = 1;
+    wet.gain.value = 0;
+    fb.gain.value = 0;
+
+    input.connect(dry).connect(output);
+
+    let node = input;
+    stages.forEach(s => { node.connect(s); node = s; });
+    node.connect(fb).connect(stages[0]); // feedback
+    node.connect(wet).connect(output);
+
+    return {
+      input, output, dry, wet, fb,
+      on()  { dry.gain.value = 0.65; wet.gain.value = 0.65; fb.gain.value = 0.35; },
+      off() { dry.gain.value = 1;    wet.gain.value = 0;    fb.gain.value = 0;    }
+    };
+  }
+
+  /* ============================================================
      УТИЛИТЫ
      ============================================================ */
   function fmt(s) {
@@ -379,6 +485,18 @@
     return peaks;
   }
 
+  function safePlay(deck) {
+    const go = () => {
+      const p = deck.audio.play();
+      if (p && p.catch) p.catch(e => console.warn('play:', e));
+    };
+    if (ctx.state === 'suspended') {
+      ctx.resume().then(go).catch(go);
+    } else {
+      go();
+    }
+  }
+
   /* ============================================================
      ДЕКИ
      ============================================================ */
@@ -388,27 +506,47 @@
     const audio = $('audio' + letter);
     audio.preload = 'auto';
 
+    // КЛЮЧЕВОЙ ФИКС ДЛЯ iOS:
+    // preservesPitch = false убирает «стоп» при изменении playbackRate.
+    // Тон теперь компенсируем в worklet (см. applyParams).
+    audio.preservesPitch = false;
+    audio.mozPreservesPitch = false;
+    audio.webkitPreservesPitch = false;
+    try { audio.preservesPitch = false; } catch (e) {}
+
     const srcNode = ctx.createMediaElementSource(audio);
 
     let pitchNode = null;
     if (workletReady) {
-      pitchNode = new AudioWorkletNode(ctx, 'pitch-shifter', {
-        numberOfInputs: 1,
-        numberOfOutputs: 1,
-        channelCount: 2,
-        channelCountMode: 'explicit',
-        outputChannelCount: [2]
-      });
-      pitchNode.parameters.get('pitch').value = 1;
-      srcNode.connect(pitchNode);
+      try {
+        pitchNode = new AudioWorkletNode(ctx, 'pitch-shifter', {
+          numberOfInputs: 1,
+          numberOfOutputs: 1,
+          channelCount: 2,
+          channelCountMode: 'explicit',
+          outputChannelCount: [2]
+        });
+        pitchNode.parameters.get('pitch').value = 1;
+        srcNode.connect(pitchNode);
+      } catch (e) {
+        console.warn('AudioWorkletNode error:', e);
+        pitchNode = null;
+      }
     }
+
+    const flanger = createFlangerNode();
+    const phaser  = createPhaserNode();
 
     const volGain = ctx.createGain();
     volGain.gain.value = 0.8;
     const xGain = ctx.createGain();
     xGain.gain.value = Math.SQRT1_2;
 
-    (pitchNode || srcNode).connect(volGain);
+    // цепочка: src → (pitch) → flanger → phaser → vol → xfader → master
+    const preFx = pitchNode || srcNode;
+    preFx.connect(flanger.input);
+    flanger.output.connect(phaser.input);
+    phaser.output.connect(volGain);
     volGain.connect(xGain);
     xGain.connect(master);
 
@@ -416,24 +554,14 @@
     const bgCanvas = document.createElement('canvas');
 
     const deck = {
-      letter,
-      audio,
-      srcNode,
-      pitchNode,
-      volGain,
-      xGain,
-      canvas,
-      bgCanvas,
-      g: canvas.getContext('2d'),
-      tempo: 0,
-      key: 0,
-      keyLock: false,
-      peaks: null,
-      duration: 0,
-      seeking: false,
-      seekTimer: null,
-      file: null,
-      url: null
+      letter, audio, srcNode, pitchNode, volGain, xGain,
+      flanger, phaser, flangerOn: false, phaserOn: false,
+      canvas, bgCanvas, g: canvas.getContext('2d'),
+      tempo: 0, key: 0, keyLock: false,
+      lastRate: 1,
+      peaks: null, duration: 0,
+      seeking: false, seekTimer: null,
+      file: null, url: null
     };
 
     const els = {
@@ -451,7 +579,9 @@
       reset: $('reset' + letter),
       vol: $('vol' + letter),
       file: $('file' + letter),
-      clone: $('clone' + letter)
+      clone: $('clone' + letter),
+      flanger: $('flanger' + letter),
+      phaser: $('phaser' + letter)
     };
     deck.els = els;
 
@@ -478,8 +608,6 @@
     audio.addEventListener('play', () => updatePlayButton(deck));
     audio.addEventListener('pause', () => updatePlayButton(deck));
     audio.addEventListener('ended', () => updatePlayButton(deck));
-
-    /* ---- ошибка декодирования/воспроизведения ---- */
     audio.addEventListener('error', () => {
       if (!audio.src) return;
       els.name.textContent = '⚠ формат не поддержан этим устройством';
@@ -543,7 +671,21 @@
       if (!other) return;
       cloneTrack(deck, other);
       els.clone.classList.add('flash');
-      setTimeout(() => els.clone.classList.remove('flash'), 250);
+      setTimeout(() => els.clone.classList.remove('flash'), 260);
+    });
+
+    /* ---- FLANGER ---- */
+    els.flanger.addEventListener('click', () => {
+      deck.flangerOn = !deck.flangerOn;
+      els.flanger.classList.toggle('on', deck.flangerOn);
+      deck.flangerOn ? deck.flanger.on() : deck.flanger.off();
+    });
+
+    /* ---- PHASER ---- */
+    els.phaser.addEventListener('click', () => {
+      deck.phaserOn = !deck.phaserOn;
+      els.phaser.classList.toggle('on', deck.phaserOn);
+      deck.phaserOn ? deck.phaser.on() : deck.phaser.off();
     });
 
     /* ---- VOLUME ---- */
@@ -566,19 +708,24 @@
 
   /* ---- применение темпа/тональности ---- */
   function applyParams(deck) {
-    const rate = 1 + deck.tempo / 100;
-    const clamped = Math.max(0.25, Math.min(4, rate));
-    deck.audio.playbackRate = clamped;
+    const rate = Math.max(0.25, Math.min(4, 1 + deck.tempo / 100));
 
-    // KEY LOCK ON → preservesPitch = true (тон держится, меняется только скорость)
-    // KEY LOCK OFF → preservesPitch = false (тон уходит за темпом — «screwed»)
-    const pp = deck.keyLock;
-    deck.audio.preservesPitch = pp;
-    deck.audio.mozPreservesPitch = pp;
-    deck.audio.webkitPreservesPitch = pp;
+    // чтобы не дёргать playbackRate на каждом пикселе слайдера
+    if (Math.abs(rate - deck.lastRate) > 0.0001) {
+      deck.lastRate = rate;
+      deck.audio.playbackRate = rate;
+      deck.audio.defaultPlaybackRate = rate;
+    }
 
+    // всегда выключаем нативный preservesPitch (iOS-фикс)
+    deck.audio.preservesPitch = false;
+    deck.audio.mozPreservesPitch = false;
+    deck.audio.webkitPreservesPitch = false;
+
+    // KEY LOCK: компенсируем падение тона из-за playbackRate в worklet
     if (deck.pitchNode) {
-      const ratio = Math.pow(2, deck.key / 12);
+      const semis = deck.key + (deck.keyLock ? -12 * Math.log2(rate) : 0);
+      const ratio = Math.max(0.25, Math.min(4, Math.pow(2, semis / 12)));
       deck.pitchNode.parameters.get('pitch').value = ratio;
     }
   }
@@ -596,10 +743,9 @@
   }
 
   /* ---- загрузка файла ---- */
-  function loadFile(deck, file) {
-    if (deck.url) {
-      try { URL.revokeObjectURL(deck.url); } catch (e) {}
-    }
+  function loadFile(deck, file, opts = {}) {
+    if (deck.url) { try { URL.revokeObjectURL(deck.url); } catch (e) {} }
+
     const url = URL.createObjectURL(file);
     deck.url = url;
     deck.file = file;
@@ -611,15 +757,28 @@
     const cleanName = (file.name || 'audio').replace(/\.[^.]+$/, '');
     deck.els.name.textContent = cleanName;
     deck.peaks = null;
-    if (deck.bgCanvas.getContext) {
-      const g = deck.bgCanvas.getContext('2d');
-      g.clearRect(0, 0, deck.bgCanvas.width, deck.bgCanvas.height);
-    }
+    renderBackground(deck);
 
     deck.audio.onloadedmetadata = () => {
       deck.duration = isFinite(deck.audio.duration) ? deck.audio.duration : 0;
       deck.els.time.textContent = '0:00 / ' + fmt(deck.duration);
       deck.els.seek.value = 0;
+      applyParams(deck);
+      updatePlayButton(deck);
+
+      const startPos = opts.startPos ? Math.min(opts.startPos, Math.max(0, deck.duration - 0.05)) : 0;
+      if (startPos > 0) {
+        deck.audio.currentTime = startPos;
+        if (opts.autoPlay) {
+          const onSeeked = () => {
+            deck.audio.removeEventListener('seeked', onSeeked);
+            safePlay(deck);
+          };
+          deck.audio.addEventListener('seeked', onSeeked);
+        }
+      } else if (opts.autoPlay) {
+        safePlay(deck);
+      }
     };
 
     applyParams(deck);
@@ -629,36 +788,35 @@
     if (ctx.state === 'suspended') { try { ctx.resume(); } catch (e) {} }
   }
 
-  /* ---- клонирование трека на другую деку ---- */
+  /* ---- клонирование трека на другую деку (с мгновенным стартом) ---- */
   function cloneTrack(from, to) {
     if (!from.file) return;
 
     const pos = from.audio.currentTime || 0;
+    const wasPlaying = !from.audio.paused;
 
-    // 1) копируем настройки ДО загрузки, чтобы applyParams применился сразу
+    // 1) копируем все настройки
     to.tempo = from.tempo;
     to.key = from.key;
     to.keyLock = from.keyLock;
+    to.flangerOn = from.flangerOn;
+    to.phaserOn = from.phaserOn;
 
     to.els.tempo.value = from.tempo;
     to.els.key.value = from.key;
-    to.els.tempoVal.textContent =
-      (from.tempo >= 0 ? '+' : '') + from.tempo.toFixed(1) + '%';
-    to.els.keyVal.textContent =
-      (from.key >= 0 ? '+' : '') + from.key + ' st';
+    to.els.tempoVal.textContent = (from.tempo >= 0 ? '+' : '') + from.tempo.toFixed(1) + '%';
+    to.els.keyVal.textContent = (from.key >= 0 ? '+' : '') + from.key + ' st';
     to.els.lock.classList.toggle('on', from.keyLock);
+    to.els.flanger.classList.toggle('on', from.flangerOn);
+    to.els.phaser.classList.toggle('on', from.phaserOn);
+    to.els.vol.value = from.els.vol.value;
+    to.volGain.gain.value = parseFloat(from.els.vol.value) / 100;
 
-    // 2) грузим тот же файл на вторую деку
-    loadFile(to, from.file);
+    from.flangerOn ? to.flanger.on() : to.flanger.off();
+    from.phaserOn  ? to.phaser.on()  : to.phaser.off();
 
-    // 3) после метаданных ставим ту же позицию воспроизведения
-    const onMeta = () => {
-      try {
-        to.audio.currentTime = Math.min(pos, to.audio.duration || pos);
-      } catch (e) {}
-      to.audio.removeEventListener('loadedmetadata', onMeta);
-    };
-    to.audio.addEventListener('loadedmetadata', onMeta);
+    // 2) грузим тот же файл и запускаем с той же позиции
+    loadFile(to, from.file, { startPos: pos, autoPlay: wasPlaying });
   }
 
   /* ---- декодирование волны ---- */
@@ -669,7 +827,6 @@
       deck.peaks = computePeaks(buf, 400);
       renderBackground(deck);
     } catch (e) {
-      // формат может не поддерживаться декодером — просто оставляем пустую волну
       console.warn('Не удалось декодировать волну:', e);
     }
   }
@@ -800,94 +957,4 @@
     if (k === 'w') $('playB').click();
     if (k === 'a') $('cutA').click();
     if (k === 's') $('cutB').click();
-    if (k === ' ') {
-      e.preventDefault();
-      if (decks.A && decks.B) {
-        const play = decks.A.audio.paused || decks.B.audio.paused;
-        [decks.A, decks.B].forEach(d => {
-          if (play) d.audio.play().catch(() => {});
-          else d.audio.pause();
-        });
-      }
-    }
-  });
-
-  /* ============================================================
-     ГЛАВНЫЙ ЦИКЛ
-     ============================================================ */
-  let rafHandle = null;
-  let lastTime = 0;
-
-  function tick(now) {
-    rafHandle = requestAnimationFrame(tick);
-    lastTime = now;
-
-    if (decks.A) updateDeck(decks.A);
-    if (decks.B) updateDeck(decks.B);
-  }
-
-  function updateDeck(deck) {
-    if (!deck.seeking && deck.duration > 0) {
-      const ratio = Math.min(1, Math.max(0, deck.audio.currentTime / deck.duration));
-      deck.els.seek.value = Math.round(ratio * 1000);
-    }
-
-    if (deck.duration > 0) {
-      deck.els.time.textContent =
-        fmt(deck.audio.currentTime) + ' / ' + fmt(deck.duration);
-    }
-
-    drawWave(deck);
-  }
-
-  /* ============================================================
-     СТАРТ
-     ============================================================ */
-  async function boot() {
-    await setupWorklet();
-
-    createDeck('A');
-    createDeck('B');
-
-    applyCrossfader();
-    applyParams(decks.A);
-    applyParams(decks.B);
-
-    $('status').textContent = workletReady
-      ? 'AudioWorklet · готово'
-      : 'без питч-шифтера · готово';
-
-    rafHandle = requestAnimationFrame(tick);
-
-    // разблокировка AudioContext по первому тапу (важно для iOS)
-    const unlock = async () => {
-      if (ctx.state === 'suspended') { try { await ctx.resume(); } catch (e) {} }
-      document.removeEventListener('pointerdown', unlock);
-      document.removeEventListener('touchstart', unlock);
-    };
-    document.addEventListener('pointerdown', unlock);
-    document.addEventListener('touchstart', unlock, { passive: true });
-  }
-
-  /* ---- ресайз / поворот экрана ---- */
-  function handleResize() {
-    ['A', 'B'].forEach(l => {
-      const d = decks[l];
-      if (!d) return;
-      d.canvas.width = 0;
-      renderBackground(d);
-    });
-  }
-
-  window.addEventListener('resize', handleResize);
-  window.addEventListener('orientationchange', () => setTimeout(handleResize, 200));
-
-  if (tg) {
-    try { tg.onEvent('viewportChanged', handleResize); } catch (e) {}
-  }
-
-  boot();
-})();
-</script>
-</body>
-</html>
+    if (k ===
