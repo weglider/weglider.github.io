@@ -957,4 +957,99 @@
     if (k === 'w') $('playB').click();
     if (k === 'a') $('cutA').click();
     if (k === 's') $('cutB').click();
-    if (k ===
+    if (k ===' ') {e.preventDefault();
+      if (decks.A && decks.B) {
+        const play = decks.A.audio.paused || decks.B.audio.paused;
+        [decks.A, decks.B].forEach(d => {
+          if (play) d.audio.play().catch(() => {});
+          else d.audio.pause();
+        });
+      }
+    }
+    if (k === 'z') $('cloneA').click();
+    if (k === 'x') $('cloneB').click();
+    if (k === 'f') $('flangerA').click();
+    if (k === 'g') $('phaserA').click();
+    if (k === 'v') $('flangerB').click();
+    if (k === 'b') $('phaserB').click();
+  });
+
+  /* ============================================================
+     ГЛАВНЫЙ ЦИКЛ
+     ============================================================ */
+  let rafHandle = null;
+  let lastTime = 0;
+
+  function tick(now) {
+    rafHandle = requestAnimationFrame(tick);
+    lastTime = now;
+
+    if (decks.A) updateDeck(decks.A);
+    if (decks.B) updateDeck(decks.B);
+  }
+
+  function updateDeck(deck) {
+    if (!deck.seeking && deck.duration > 0) {
+      const ratio = Math.min(1, Math.max(0, deck.audio.currentTime / deck.duration));
+      deck.els.seek.value = Math.round(ratio * 1000);
+    }
+
+    if (deck.duration > 0) {
+      deck.els.time.textContent =
+        fmt(deck.audio.currentTime) + ' / ' + fmt(deck.duration);
+    }
+
+    drawWave(deck);
+  }
+
+  /* ============================================================
+     СТАРТ
+     ============================================================ */
+  async function boot() {
+    await setupWorklet();
+
+    createDeck('A');
+    createDeck('B');
+
+    applyCrossfader();
+    applyParams(decks.A);
+    applyParams(decks.B);
+
+    $('status').textContent = workletReady
+      ? 'AudioWorklet · готово'
+      : 'без питч-шифтера · готово';
+
+    rafHandle = requestAnimationFrame(tick);
+
+    // разблокировка AudioContext по первому тапу (важно для iOS)
+    const unlock = async () => {
+      if (ctx.state === 'suspended') { try { await ctx.resume(); } catch (e) {} }
+      document.removeEventListener('pointerdown', unlock);
+      document.removeEventListener('touchstart', unlock);
+    };
+    document.addEventListener('pointerdown', unlock);
+    document.addEventListener('touchstart', unlock, { passive: true });
+  }
+
+  /* ---- ресайз / поворот экрана ---- */
+  function handleResize() {
+    ['A', 'B'].forEach(l => {
+      const d = decks[l];
+      if (!d) return;
+      d.canvas.width = 0;
+      renderBackground(d);
+    });
+  }
+
+  window.addEventListener('resize', handleResize);
+  window.addEventListener('orientationchange', () => setTimeout(handleResize, 200));
+
+  if (tg) {
+    try { tg.onEvent('viewportChanged', handleResize); } catch (e) {}
+  }
+
+  boot();
+})();
+</script>
+</body>
+</html>
