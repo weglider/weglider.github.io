@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <title>TG DJ — Chopped &amp; Screwed</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
@@ -10,21 +12,25 @@
     --bg:#08080f; --panel:#12121c; --panel2:#0d0d16; --line:#23233a;
     --txt:#e9e9f5; --dim:#8b8ba8; --a:#3b82f6; --b:#ec4899; --accent:#7c4dff;
   }
-  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;}
   html,body{
     margin:0;height:100%;background:var(--bg);color:var(--txt);
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
     overflow:hidden;user-select:none;-webkit-user-select:none;
+    overscroll-behavior:none;
   }
   #app{
-    height:100vh;height:100dvh;display:flex;flex-direction:column;padding:8px;gap:8px;
+    height:100vh;height:100dvh;display:flex;flex-direction:column;
+    padding:8px;
+    padding-bottom:calc(8px + env(safe-area-inset-bottom));
+    gap:8px;
   }
   .topbar{
     display:flex;align-items:center;justify-content:space-between;
     font-size:13px;color:var(--dim);padding:0 4px;flex:0 0 auto;
   }
   .topbar b{color:var(--txt);letter-spacing:.5px;font-size:14px;}
-  #decks{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;overflow-y:auto;}
+  #decks{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;overflow-y:auto;-webkit-overflow-scrolling:touch;}
 
   .deck{
     background:linear-gradient(180deg,var(--panel),var(--panel2));
@@ -37,7 +43,7 @@
   .deck-head{display:flex;align-items:center;gap:8px;flex:0 0 auto;}
   .badge{
     font-size:10px;font-weight:700;letter-spacing:1px;padding:3px 7px;border-radius:6px;
-    background:#1a1a2a;color:var(--dim);
+    background:#1a1a2a;color:var(--dim);flex:0 0 auto;
   }
   .deck-a .badge{background:rgba(59,130,246,.18);color:#7fb0ff;}
   .deck-b .badge{background:rgba(236,72,153,.18);color:#ff8ec0;}
@@ -56,18 +62,14 @@
     -webkit-appearance:none;appearance:none;width:100%;height:22px;
     background:transparent;margin:0;display:block;
   }
-  input[type=range]::-webkit-slider-runnable-track{
-    height:6px;border-radius:3px;background:#26263a;
-  }
+  input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:#26263a;}
   input[type=range]::-webkit-slider-thumb{
     -webkit-appearance:none;width:20px;height:20px;border-radius:50%;
     background:var(--accent);margin-top:-7px;
     box-shadow:0 0 10px rgba(124,77,255,.7);border:2px solid rgba(255,255,255,.15);
   }
   input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:#26263a;}
-  input[type=range]::-moz-range-thumb{
-    width:18px;height:18px;border-radius:50%;background:var(--accent);border:none;
-  }
+  input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--accent);border:none;}
   .deck-a input[type=range]::-webkit-slider-thumb{background:var(--a);box-shadow:0 0 10px rgba(59,130,246,.7);}
   .deck-b input[type=range]::-webkit-slider-thumb{background:var(--b);box-shadow:0 0 10px rgba(236,72,153,.7);}
   .deck-a input[type=range]::-moz-range-thumb{background:var(--a);}
@@ -80,24 +82,18 @@
     border:1px solid var(--line);background:#15151f;color:var(--txt);
     border-radius:10px;padding:7px 11px;font-size:12px;font-weight:600;
     letter-spacing:.4px;cursor:pointer;transition:transform .05s, background .15s;
-    white-space:nowrap;
+    white-space:nowrap;flex:0 0 auto;
   }
   .btn:active{transform:scale(.94);}
   .btn.load{background:rgba(124,77,255,.16);border-color:#3a2b6b;color:#c9b6ff;}
-  .btn.play{
-    width:52px;padding:7px 0;font-size:16px;
-    background:rgba(52,211,153,.14);border-color:#1e5b45;color:#64e6b0;
-  }
+  .btn.play{width:52px;padding:7px 0;font-size:16px;background:rgba(52,211,153,.14);border-color:#1e5b45;color:#64e6b0;}
   .btn.play.on{background:rgba(248,113,113,.16);border-color:#6b2b2b;color:#ff9b9b;}
   .btn.tog.on{background:rgba(124,77,255,.22);border-color:#4a3a8b;color:#c9b6ff;}
-  .btn.small{padding:6px 9px;font-size:11px;}
+  .btn.flash{background:rgba(52,211,153,.28) !important;border-color:#1e5b45 !important;color:#8ff5c8 !important;}
 
   .sliders{display:flex;gap:8px;flex:0 0 auto;}
   .sl{flex:1;min-width:0;}
-  .sl-head{
-    display:flex;justify-content:space-between;font-size:10px;color:var(--dim);
-    letter-spacing:.6px;margin-bottom:-2px;
-  }
+  .sl-head{display:flex;justify-content:space-between;font-size:10px;color:var(--dim);letter-spacing:.6px;margin-bottom:-2px;}
   .sl-head span:last-child{color:var(--txt);font-variant-numeric:tabular-nums;}
 
   .toggles{display:flex;gap:6px;flex:0 0 auto;}
@@ -107,10 +103,7 @@
     flex:0 0 auto;background:linear-gradient(180deg,var(--panel),var(--panel2));
     border:1px solid var(--line);border-radius:14px;padding:8px 10px;
   }
-  .mixer-head{
-    display:flex;justify-content:space-between;font-size:10px;color:var(--dim);
-    letter-spacing:.8px;margin-bottom:2px;
-  }
+  .mixer-head{display:flex;justify-content:space-between;font-size:10px;color:var(--dim);letter-spacing:.8px;margin-bottom:2px;}
   .xf-row{display:flex;align-items:center;gap:10px;}
   .mixer input[type=range]{flex:1;}
   .mixer input[type=range]::-webkit-slider-runnable-track{
@@ -120,9 +113,7 @@
     width:26px;height:26px;margin-top:-9px;background:#fff;
     border:3px solid var(--accent);box-shadow:0 0 12px rgba(124,77,255,.8);
   }
-  .btn.cut{
-    width:44px;padding:8px 0;font-size:12px;font-weight:700;
-  }
+  .btn.cut{width:44px;padding:8px 0;font-size:12px;font-weight:700;}
   .btn.cut.a{background:rgba(59,130,246,.16);border-color:#1e3a6b;color:#7fb0ff;}
   .btn.cut.b{background:rgba(236,72,153,.16);border-color:#6b1e46;color:#ff8ec0;}
 
@@ -147,7 +138,6 @@
       </div>
 
       <canvas class="wave" id="waveA"></canvas>
-
       <input type="range" class="seek" id="seekA" min="0" max="1000" value="0" />
 
       <div class="transport">
@@ -171,6 +161,7 @@
         <button class="btn tog" id="lockA">KEY LOCK</button>
         <button class="btn" id="syncA">SYNC</button>
         <button class="btn" id="resetA">RESET</button>
+        <button class="btn" id="cloneA">CLONE →B</button>
       </div>
     </section>
 
@@ -183,7 +174,6 @@
       </div>
 
       <canvas class="wave" id="waveB"></canvas>
-
       <input type="range" class="seek" id="seekB" min="0" max="1000" value="0" />
 
       <div class="transport">
@@ -207,6 +197,7 @@
         <button class="btn tog" id="lockB">KEY LOCK</button>
         <button class="btn" id="syncB">SYNC</button>
         <button class="btn" id="resetB">RESET</button>
+        <button class="btn" id="cloneB">CLONE →A</button>
       </div>
     </section>
   </div>
@@ -224,12 +215,16 @@
     </div>
   </div>
 
-  <div class="hint">тяни кроссфейдер для «screwed»-переходов · кнопки A/B — мгновенный кат</div>
+  <div class="hint">кроссфейдер — «screwed»-переходы · A/B — мгновенный кат · CLONE — трек на вторую деку</div>
 
-  <audio id="audioA" preload="auto"></audio>
-  <audio id="audioB" preload="auto"></audio>
-  <input type="file" id="fileA" accept="audio/*" hidden />
-  <input type="file" id="fileB" accept="audio/*" hidden />
+  <audio id="audioA" preload="auto" playsinline></audio>
+  <audio id="audioB" preload="auto" playsinline></audio>
+
+  <!-- accept покрывает все ходовые аудиоформаты + iPhone (m4a/aac/caf/aiff) -->
+  <input type="file" id="fileA" hidden
+    accept="audio/*,.mp3,.m4a,.m4b,.aac,.wav,.aif,.aiff,.caf,.ogg,.oga,.opus,.flac,.weba,.amr,.mp4" />
+  <input type="file" id="fileB" hidden
+    accept="audio/*,.mp3,.m4a,.m4b,.aac,.wav,.aif,.aiff,.caf,.ogg,.oga,.opus,.flac,.weba,.amr,.mp4" />
 </div>
 
 <script>
@@ -270,11 +265,11 @@
     }
     constructor() {
       super();
-      this.size = 1 << 16;              // 65536 сэмплов кольцевого буфера
+      this.size = 1 << 16;
       this.bufL = new Float32Array(this.size);
       this.bufR = new Float32Array(this.size);
       this.writePos = 0;
-      this.grain = 2048;                // длина зёрна (в выходных сэмплах)
+      this.grain = 2048;
       this.t = 0;
       this.startA = 0;
       this.startB = 0;
@@ -390,8 +385,6 @@
   const decks = {};
 
   function createDeck(letter) {
-    const L = letter.toLowerCase();
-
     const audio = $('audio' + letter);
     audio.preload = 'auto';
 
@@ -413,7 +406,7 @@
     const volGain = ctx.createGain();
     volGain.gain.value = 0.8;
     const xGain = ctx.createGain();
-    xGain.gain.value = Math.SQRT1_2; // центр кроссфейдера = -3 дБ
+    xGain.gain.value = Math.SQRT1_2;
 
     (pitchNode || srcNode).connect(volGain);
     volGain.connect(xGain);
@@ -438,10 +431,11 @@
       peaks: null,
       duration: 0,
       seeking: false,
-      seekTimer: null
+      seekTimer: null,
+      file: null,
+      url: null
     };
 
-    /* ---- элементы ---- */
     const els = {
       name: $('name' + letter),
       seek: $('seek' + letter),
@@ -456,7 +450,8 @@
       sync: $('sync' + letter),
       reset: $('reset' + letter),
       vol: $('vol' + letter),
-      file: $('file' + letter)
+      file: $('file' + letter),
+      clone: $('clone' + letter)
     };
     deck.els = els;
 
@@ -484,6 +479,12 @@
     audio.addEventListener('pause', () => updatePlayButton(deck));
     audio.addEventListener('ended', () => updatePlayButton(deck));
 
+    /* ---- ошибка декодирования/воспроизведения ---- */
+    audio.addEventListener('error', () => {
+      if (!audio.src) return;
+      els.name.textContent = '⚠ формат не поддержан этим устройством';
+    });
+
     /* ---- SEEK ---- */
     els.seek.addEventListener('input', () => {
       deck.seeking = true;
@@ -497,8 +498,7 @@
     /* ---- TEMPO ---- */
     els.tempo.addEventListener('input', () => {
       deck.tempo = parseFloat(els.tempo.value);
-      els.tempoVal.textContent =
-        (deck.tempo >= 0 ? '+' : '') + deck.tempo.toFixed(1) + '%';
+      els.tempoVal.textContent = (deck.tempo >= 0 ? '+' : '') + deck.tempo.toFixed(1) + '%';
       applyParams(deck);
     });
 
@@ -516,14 +516,13 @@
       applyParams(deck);
     });
 
-    /* ---- SYNC (копировать темп с другой деки) ---- */
+    /* ---- SYNC ---- */
     els.sync.addEventListener('click', () => {
       const other = decks[letter === 'A' ? 'B' : 'A'];
       if (!other) return;
       deck.tempo = other.tempo;
       els.tempo.value = deck.tempo;
-      els.tempoVal.textContent =
-        (deck.tempo >= 0 ? '+' : '') + deck.tempo.toFixed(1) + '%';
+      els.tempoVal.textContent = (deck.tempo >= 0 ? '+' : '') + deck.tempo.toFixed(1) + '%';
       applyParams(deck);
     });
 
@@ -536,6 +535,15 @@
       els.keyVal.textContent = '0 st';
       els.lock.classList.remove('on');
       applyParams(deck);
+    });
+
+    /* ---- CLONE: скопировать трек на другую деку ---- */
+    els.clone.addEventListener('click', () => {
+      const other = decks[letter === 'A' ? 'B' : 'A'];
+      if (!other) return;
+      cloneTrack(deck, other);
+      els.clone.classList.add('flash');
+      setTimeout(() => els.clone.classList.remove('flash'), 250);
     });
 
     /* ---- VOLUME ---- */
@@ -562,11 +570,12 @@
     const clamped = Math.max(0.25, Math.min(4, rate));
     deck.audio.playbackRate = clamped;
 
+    // KEY LOCK ON → preservesPitch = true (тон держится, меняется только скорость)
+    // KEY LOCK OFF → preservesPitch = false (тон уходит за темпом — «screwed»)
     const pp = deck.keyLock;
     deck.audio.preservesPitch = pp;
     deck.audio.mozPreservesPitch = pp;
     deck.audio.webkitPreservesPitch = pp;
-    if ('preservesPitch' in deck.audio) deck.audio.preservesPitch = pp;
 
     if (deck.pitchNode) {
       const ratio = Math.pow(2, deck.key / 12);
@@ -588,13 +597,25 @@
 
   /* ---- загрузка файла ---- */
   function loadFile(deck, file) {
+    if (deck.url) {
+      try { URL.revokeObjectURL(deck.url); } catch (e) {}
+    }
     const url = URL.createObjectURL(file);
+    deck.url = url;
+    deck.file = file;
 
     deck.audio.pause();
     deck.audio.src = url;
     deck.audio.load();
 
-    deck.els.name.textContent = file.name.replace(/\.[^.]+$/, '');
+    const cleanName = (file.name || 'audio').replace(/\.[^.]+$/, '');
+    deck.els.name.textContent = cleanName;
+    deck.peaks = null;
+    if (deck.bgCanvas.getContext) {
+      const g = deck.bgCanvas.getContext('2d');
+      g.clearRect(0, 0, deck.bgCanvas.width, deck.bgCanvas.height);
+    }
+
     deck.audio.onloadedmetadata = () => {
       deck.duration = isFinite(deck.audio.duration) ? deck.audio.duration : 0;
       deck.els.time.textContent = '0:00 / ' + fmt(deck.duration);
@@ -603,21 +624,52 @@
 
     applyParams(deck);
     updatePlayButton(deck);
-
-    // волна (асинхронно, не блокирует воспроизведение)
     decodeWaveform(deck, file);
 
     if (ctx.state === 'suspended') { try { ctx.resume(); } catch (e) {} }
   }
 
+  /* ---- клонирование трека на другую деку ---- */
+  function cloneTrack(from, to) {
+    if (!from.file) return;
+
+    const pos = from.audio.currentTime || 0;
+
+    // 1) копируем настройки ДО загрузки, чтобы applyParams применился сразу
+    to.tempo = from.tempo;
+    to.key = from.key;
+    to.keyLock = from.keyLock;
+
+    to.els.tempo.value = from.tempo;
+    to.els.key.value = from.key;
+    to.els.tempoVal.textContent =
+      (from.tempo >= 0 ? '+' : '') + from.tempo.toFixed(1) + '%';
+    to.els.keyVal.textContent =
+      (from.key >= 0 ? '+' : '') + from.key + ' st';
+    to.els.lock.classList.toggle('on', from.keyLock);
+
+    // 2) грузим тот же файл на вторую деку
+    loadFile(to, from.file);
+
+    // 3) после метаданных ставим ту же позицию воспроизведения
+    const onMeta = () => {
+      try {
+        to.audio.currentTime = Math.min(pos, to.audio.duration || pos);
+      } catch (e) {}
+      to.audio.removeEventListener('loadedmetadata', onMeta);
+    };
+    to.audio.addEventListener('loadedmetadata', onMeta);
+  }
+
+  /* ---- декодирование волны ---- */
   async function decodeWaveform(deck, file) {
     try {
       const ab = await file.arrayBuffer();
-      // decodeAudioData «съедает» буфер — клонируем
       const buf = await ctx.decodeAudioData(ab.slice(0));
       deck.peaks = computePeaks(buf, 400);
       renderBackground(deck);
     } catch (e) {
+      // формат может не поддерживаться декодером — просто оставляем пустую волну
       console.warn('Не удалось декодировать волну:', e);
     }
   }
@@ -664,7 +716,6 @@
     }
     g.globalAlpha = 1;
 
-    // центральная линия
     g.fillStyle = 'rgba(255,255,255,0.06)';
     g.fillRect(0, mid, w, 1);
   }
@@ -689,10 +740,9 @@
       g.drawImage(deck.bgCanvas, 0, 0, w, h);
     }
 
-    // прогресс
     if (deck.duration > 0) {
       const ratio = Math.min(1, deck.audio.currentTime / deck.duration);
-            const x = ratio * w;
+      const x = ratio * w;
       g.fillStyle = 'rgba(124,77,255,0.18)';
       g.fillRect(0, 0, x, h);
       g.fillStyle = '#ffffff';
@@ -707,7 +757,7 @@
   const xfVal = $('xfVal');
 
   function applyCrossfader() {
-    const v = parseFloat(xfader.value) / 100;      // 0 = только A, 1 = только B
+    const v = parseFloat(xfader.value) / 100;
     const angle = v * Math.PI / 2;
     const gainA = Math.cos(angle);
     const gainB = Math.sin(angle);
@@ -726,11 +776,9 @@
 
   xfader.addEventListener('input', applyCrossfader);
 
-  // мгновенные «каты» для chopped & screwed
   $('cutA').addEventListener('click', () => {
     xfader.value = 0;
     applyCrossfader();
-    // мгновенный (без сглаживания) кат
     if (decks.A) decks.A.xGain.gain.setValueAtTime(1, ctx.currentTime);
     if (decks.B) decks.B.xGain.gain.setValueAtTime(0, ctx.currentTime);
   });
@@ -743,7 +791,7 @@
   });
 
   /* ============================================================
-     КЛАВИАТУРА (удобно на десктопе / Apple Pencil-like)
+     КЛАВИАТУРА
      ============================================================ */
   document.addEventListener('keydown', (e) => {
     if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
@@ -754,12 +802,11 @@
     if (k === 's') $('cutB').click();
     if (k === ' ') {
       e.preventDefault();
-      // space = переключить обе деки синхронно
       if (decks.A && decks.B) {
         const play = decks.A.audio.paused || decks.B.audio.paused;
         [decks.A, decks.B].forEach(d => {
-          if (play) { decks.A.audio.play().catch(()=>{}); decks.B.audio.play().catch(()=>{}); }
-          else { d.audio.pause(); }
+          if (play) d.audio.play().catch(() => {});
+          else d.audio.pause();
         });
       }
     }
@@ -773,17 +820,13 @@
 
   function tick(now) {
     rafHandle = requestAnimationFrame(tick);
-
-    const dt = Math.min(0.1, (now - lastTime) / 1000 || 0);
     lastTime = now;
 
-    // деку A
     if (decks.A) updateDeck(decks.A);
     if (decks.B) updateDeck(decks.B);
   }
 
   function updateDeck(deck) {
-    // обновляем seek-слайдер и таймер (не дёргаем, если пользователь тащит)
     if (!deck.seeking && deck.duration > 0) {
       const ratio = Math.min(1, Math.max(0, deck.audio.currentTime / deck.duration));
       deck.els.seek.value = Math.round(ratio * 1000);
@@ -816,35 +859,31 @@
 
     rafHandle = requestAnimationFrame(tick);
 
-    // разблокировка AudioContext по первому тапу
+    // разблокировка AudioContext по первому тапу (важно для iOS)
     const unlock = async () => {
       if (ctx.state === 'suspended') { try { await ctx.resume(); } catch (e) {} }
       document.removeEventListener('pointerdown', unlock);
+      document.removeEventListener('touchstart', unlock);
     };
     document.addEventListener('pointerdown', unlock);
+    document.addEventListener('touchstart', unlock, { passive: true });
   }
 
-  /* ---- ресайз (поворот экрана) ---- */
-  window.addEventListener('resize', () => {
+  /* ---- ресайз / поворот экрана ---- */
+  function handleResize() {
     ['A', 'B'].forEach(l => {
       const d = decks[l];
       if (!d) return;
       d.canvas.width = 0;
       renderBackground(d);
     });
-  });
+  }
+
+  window.addEventListener('resize', handleResize);
+  window.addEventListener('orientationchange', () => setTimeout(handleResize, 200));
 
   if (tg) {
-    try {
-      tg.onEvent('viewportChanged', () => {
-        ['A', 'B'].forEach(l => {
-          const d = decks[l];
-          if (!d) return;
-          d.canvas.width = 0;
-          renderBackground(d);
-        });
-      });
-    } catch (e) {}
+    try { tg.onEvent('viewportChanged', handleResize); } catch (e) {}
   }
 
   boot();
