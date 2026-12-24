@@ -35,7 +35,7 @@
   .deck{
     background:linear-gradient(180deg,var(--panel),var(--panel2));
     border:1px solid var(--line);border-radius:14px;padding:8px;
-    display:flex;flex-direction:column;gap:6px;flex:1 1 0;min-height:0;
+    display:flex;flex-direction:column;gap:6px;flex:0 0 auto;
   }
   .deck-a{border-color:#1e3a6b;box-shadow:0 0 0 1px #1e3a6b inset;}
   .deck-b{border-color:#6b1e46;box-shadow:0 0 0 1px #6b1e46 inset;}
@@ -54,11 +54,10 @@
   input[type=range].vol{width:64px;}
 
   canvas.wave{
-    width:100%;height:58px;flex:0 0 auto;border-radius:8px;background:#07070d;
-    display:block;border:1px solid #1a1a2a;
+    width:100%;height:64px;flex:0 0 auto;border-radius:8px;background:#07070d;
+    display:block;border:1px solid #1a1a2a;touch-action:none;
   }
 
-  /* --- слайдеры: touch-action:none убирает конфликт с прокруткой --- */
   input[type=range]{
     -webkit-appearance:none;appearance:none;width:100%;height:24px;
     background:transparent;margin:0;display:block;touch-action:none;
@@ -94,16 +93,39 @@
     box-shadow:0 0 8px rgba(124,77,255,.5);
   }
   .btn.flash{background:rgba(52,211,153,.28) !important;border-color:#1e5b45 !important;color:#8ff5c8 !important;}
+  .btn.small{padding:6px 8px;font-size:11px;}
+
+  .gridrow, .beatrow, .nudgerow{
+    display:flex;align-items:center;gap:6px;flex:0 0 auto;
+  }
+  .gridrow .bpm{
+    width:74px;flex:0 0 auto;background:#0d0d16;border:1px solid var(--line);
+    color:var(--txt);border-radius:8px;padding:6px 6px;font-size:12px;text-align:center;
+    font-variant-numeric:tabular-nums;
+  }
+  .gridrow .lbl{font-size:10px;color:var(--dim);letter-spacing:.6px;flex:0 0 auto;}
+  .gridrow .btn{flex:1;padding:6px 0;font-size:10px;min-width:0;}
+
+  .beatrow{gap:4px;}
+  .beatrow .btn.abs{
+    flex:1;padding:8px 0;font-size:12px;font-weight:700;min-width:0;
+    background:#15151f;border-color:var(--line);
+  }
+  .deck-a .beatrow .btn.abs{border-color:#1e3a6b;color:#7fb0ff;}
+  .deck-b .beatrow .btn.abs{border-color:#6b1e46;color:#ff8ec0;}
+
+  .nudgerow{gap:8px;}
+  .nudgerow .lbl{font-size:10px;color:var(--dim);letter-spacing:.6px;flex:0 0 auto;}
+  .nudgerow input[type=range]{flex:1;}
+  .nudgerow input[type=range]::-webkit-slider-runnable-track{background:#1c1c2c;}
 
   .sliders{display:flex;gap:8px;flex:0 0 auto;}
   .sl{flex:1;min-width:0;}
   .sl-head{display:flex;justify-content:space-between;font-size:10px;color:var(--dim);letter-spacing:.6px;margin-bottom:-4px;}
   .sl-head span:last-child{color:var(--txt);font-variant-numeric:tabular-nums;}
 
-  /* --- сетка кнопок: 3 колонки × 2 ряда, ничего не налезает --- */
   .toggles{
-    display:grid;
-    grid-template-columns:repeat(3, minmax(0,1fr));
+    display:grid;grid-template-columns:repeat(3, minmax(0,1fr));
     gap:6px;flex:0 0 auto;
   }
   .toggles .btn{
@@ -114,8 +136,9 @@
   .mixer{
     flex:0 0 auto;background:linear-gradient(180deg,var(--panel),var(--panel2));
     border:1px solid var(--line);border-radius:14px;padding:8px 10px;
+    display:flex;flex-direction:column;gap:6px;
   }
-  .mixer-head{display:flex;justify-content:space-between;font-size:10px;color:var(--dim);letter-spacing:.8px;margin-bottom:2px;}
+  .mixer-head{display:flex;justify-content:space-between;font-size:10px;color:var(--dim);letter-spacing:.8px;}
   .xf-row{display:flex;align-items:center;gap:10px;}
   .mixer input[type=range]{flex:1;}
   .mixer input[type=range]::-webkit-slider-runnable-track{
@@ -129,7 +152,36 @@
   .btn.cut.a{background:rgba(59,130,246,.16);border-color:#1e3a6b;color:#7fb0ff;}
   .btn.cut.b{background:rgba(236,72,153,.16);border-color:#6b1e46;color:#ff8ec0;}
 
+  .rec-row{display:flex;align-items:center;gap:8px;}
+  .btn.rec{background:rgba(248,113,113,.14);border-color:#6b2b2b;color:#ff9b9b;}
+  .btn.rec.recording{background:rgba(248,113,113,.35);animation:pulse 1s infinite;}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.55}}
+  .rec-time{font-size:11px;color:var(--dim);font-variant-numeric:tabular-nums;}
+  .rec-info{font-size:9px;color:var(--dim);margin-left:auto;text-align:right;}
+
   .hint{font-size:10px;color:var(--dim);text-align:center;padding:0 4px 2px;}
+
+  /* ---- модалка выгрузки ---- */
+  .hidden{display:none !important;}
+  #exportModal{
+    position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:200;
+    display:flex;align-items:center;justify-content:center;padding:16px;
+    padding-bottom:calc(16px + env(safe-area-inset-bottom));
+  }
+  .modal-card{
+    background:linear-gradient(180deg,var(--panel),var(--panel2));
+    border:1px solid var(--line);border-radius:16px;padding:16px;
+    width:100%;max-width:460px;display:flex;flex-direction:column;gap:12px;
+  }
+  .modal-title{font-size:15px;font-weight:700;}
+  #exportAudio{width:100%;border-radius:10px;}
+  .modal-info{font-size:11px;color:var(--dim);word-break:break-all;}
+  .modal-actions{display:flex;gap:8px;flex-wrap:wrap;}
+  .modal-actions .btn, .modal-actions a.btn{
+    flex:1;min-width:88px;text-align:center;display:inline-flex;
+    align-items:center;justify-content:center;text-decoration:none;padding:10px 8px;
+  }
+  .modal-hint{font-size:10px;color:var(--dim);line-height:1.4;}
 </style>
 </head>
 <body>
@@ -156,6 +208,29 @@
         <button class="btn load" id="loadA">LOAD</button>
         <button class="btn play" id="playA">▶</button>
         <span class="time" id="timeA">0:00 / 0:00</span>
+      </div>
+
+      <div class="gridrow">
+        <span class="lbl">BPM</span>
+        <input type="number" class="bpm" id="bpmA" placeholder="авто" min="30" max="300" step="0.01" inputmode="decimal" />
+        <button class="btn small" id="tapA">TAP</button>
+        <button class="btn small" id="gridA">GRID</button>
+        <button class="btn small" id="x2A">×2</button>
+        <button class="btn small" id="d2A">÷2</button>
+      </div>
+
+      <div class="beatrow">
+        <button class="btn abs" data-beats="-4">−4</button>
+        <button class="btn abs" data-beats="-1">−1</button>
+        <button class="btn abs" data-beats="-0.5">−½</button>
+        <button class="btn abs" data-beats="0.5">+½</button>
+        <button class="btn abs" data-beats="1">+1</button>
+        <button class="btn abs" data-beats="4">+4</button>
+      </div>
+
+      <div class="nudgerow">
+        <span class="lbl">NUDGE</span>
+        <input type="range" class="nudge" id="nudgeA" min="-100" max="100" value="0" />
       </div>
 
       <div class="sliders">
@@ -196,6 +271,29 @@
         <span class="time" id="timeB">0:00 / 0:00</span>
       </div>
 
+      <div class="gridrow">
+        <span class="lbl">BPM</span>
+        <input type="number" class="bpm" id="bpmB" placeholder="авто" min="30" max="300" step="0.01" inputmode="decimal" />
+        <button class="btn small" id="tapB">TAP</button>
+        <button class="btn small" id="gridB">GRID</button>
+        <button class="btn small" id="x2B">×2</button>
+        <button class="btn small" id="d2B">÷2</button>
+      </div>
+
+      <div class="beatrow">
+        <button class="btn abs" data-beats="-4">−4</button>
+        <button class="btn abs" data-beats="-1">−1</button>
+        <button class="btn abs" data-beats="-0.5">−½</button>
+        <button class="btn abs" data-beats="0.5">+½</button>
+        <button class="btn abs" data-beats="1">+1</button>
+        <button class="btn abs" data-beats="4">+4</button>
+      </div>
+
+      <div class="nudgerow">
+        <span class="lbl">NUDGE</span>
+        <input type="range" class="nudge" id="nudgeB" min="-100" max="100" value="0" />
+      </div>
+
       <div class="sliders">
         <div class="sl">
           <div class="sl-head"><span>TEMPO</span><span id="tempoValB">0.0%</span></div>
@@ -229,9 +327,14 @@
       <input type="range" id="xfader" min="0" max="100" value="50" />
       <button class="btn cut b" id="cutB">B</button>
     </div>
+    <div class="rec-row">
+      <button class="btn rec" id="recBtn">● ЗАПИСЬ</button>
+      <span class="rec-time" id="recTime">0:00</span>
+      <span class="rec-info" id="recInfo">пишет то, что слышно</span>
+    </div>
   </div>
 
-  <div class="hint">FLANGER/PHASER — эффекты на деке · CLONE — мгновенный старт на второй деке</div>
+  <div class="hint">GRID — сетка долей · −1/+1 — ровный сдвиг на долю · NUDGE — подкрутка</div>
 
   <audio id="audioA" preload="auto" playsinline webkit-playsinline></audio>
   <audio id="audioB" preload="auto" playsinline webkit-playsinline></audio>
@@ -240,6 +343,21 @@
     accept="audio/*,.mp3,.m4a,.m4b,.aac,.wav,.aif,.aiff,.caf,.ogg,.oga,.opus,.flac,.weba,.amr,.mp4" />
   <input type="file" id="fileB" hidden
     accept="audio/*,.mp3,.m4a,.m4b,.aac,.wav,.aif,.aiff,.caf,.ogg,.oga,.opus,.flac,.weba,.amr,.mp4" />
+</div>
+
+<!-- ================= МОДАЛКА ВЫГРУЗКИ ================= -->
+<div id="exportModal" class="hidden">
+  <div class="modal-card">
+    <div class="modal-title">Запись готова</div>
+    <audio id="exportAudio" controls playsinline></audio>
+    <div class="modal-info" id="exportInfo"></div>
+    <div class="modal-actions">
+      <a class="btn load" id="downloadLink" download>Скачать</a>
+      <button class="btn" id="shareBtn">Поделиться</button>
+      <button class="btn" id="closeModal">Закрыть</button>
+    </div>
+    <div class="modal-hint" id="exportHint"></div>
+  </div>
 </div>
 
 <script>
@@ -272,7 +390,6 @@
   const master = ctx.createGain();
   master.gain.value = 1;
 
-  // мягкий лимитер — страхует от клиппинга при включённых эффектах
   const limiter = ctx.createDynamicsCompressor();
   limiter.threshold.value = -3;
   limiter.knee.value = 6;
@@ -282,6 +399,10 @@
 
   master.connect(limiter);
   limiter.connect(ctx.destination);
+
+  // выход для записи
+  const recDest = ctx.createMediaStreamDestination();
+  limiter.connect(recDest);
 
   /* ---- AudioWorklet: гранулярный питч-шифтер ---- */
   const WORKLET_CODE = `
@@ -376,7 +497,7 @@
   }
 
   /* ============================================================
-     ЭФФЕКТЫ: FLANGER / PHASER
+     ЭФФЕКТЫ
      ============================================================ */
   function createFlangerNode() {
     const input  = ctx.createGain();
@@ -401,7 +522,7 @@
 
     input.connect(dry).connect(output);
     input.connect(delay);
-    delay.connect(fb).connect(delay);   // feedback-петля
+    delay.connect(fb).connect(delay);
     delay.connect(wet).connect(output);
 
     return {
@@ -445,7 +566,7 @@
 
     let node = input;
     stages.forEach(s => { node.connect(s); node = s; });
-    node.connect(fb).connect(stages[0]); // feedback
+    node.connect(fb).connect(stages[0]);
     node.connect(wet).connect(output);
 
     return {
@@ -463,6 +584,17 @@
     const m = Math.floor(s / 60);
     const sec = Math.floor(s % 60);
     return m + ':' + String(sec).padStart(2, '0');
+  }
+
+  let flashTimer = null;
+  function flashStatus(msg) {
+    const el = $('status');
+    if (!el) return;
+    el.textContent = msg;
+    clearTimeout(flashTimer);
+    flashTimer = setTimeout(() => {
+      el.textContent = workletReady ? 'AudioWorklet · готово' : 'без питч-шифтера · готово';
+    }, 1800);
   }
 
   function computePeaks(buffer, n) {
@@ -485,6 +617,74 @@
     return peaks;
   }
 
+  /* ---- авто-определение BPM по onset-энергии ---- */
+  function detectBpm(buffer) {
+    const sr = buffer.sampleRate;
+    const data = buffer.getChannelData(0);
+    const maxLen = Math.min(data.length, sr * 40); // первые 40 сек
+    const hop = Math.max(8, Math.floor(sr * 0.002)); // ~2 мс
+    const frames = Math.floor(maxLen / hop);
+    if (frames < 1000) return 0;
+
+    // огибающая энергии
+    const env = new Float32Array(frames);
+    for (let f = 0; f < frames; f++) {
+      let e = 0;
+      const start = f * hop;
+      for (let j = 0; j < hop; j++) {
+        const v = data[start + j];
+        e += v * v;
+      }
+      env[f] = e;
+    }
+
+    // onset = положительная разность энергий
+    const onset = new Float32Array(frames);
+    for (let i = 1; i < frames; i++) {
+      const d = Math.sqrt(env[i]) - Math.sqrt(env[i - 1]);
+      onset[i] = d > 0 ? d : 0;
+    }
+    // нормировка
+    let sum = 0;
+    for (let i = 0; i < frames; i++) sum += onset[i];
+    if (sum <= 0) return 0;
+    for (let i = 0; i < frames; i++) onset[i] /= sum;
+
+    const hopSec = hop / sr;
+    const minBpm = 60, maxBpm = 190;
+    const minLag = Math.floor(60 / maxBpm / hopSec);
+    const maxLag = Math.ceil(60 / minBpm / hopSec);
+    const scores = new Float32Array(maxLag + 2);
+
+    let bestLag = 0, bestScore = -1;
+    for (let lag = minLag; lag <= maxLag; lag++) {
+      let s = 0;
+      const limit = frames - lag;
+      for (let i = 0; i < limit; i++) s += onset[i] * onset[i + lag];
+      scores[lag] = s / Math.max(1, limit);
+      if (scores[lag] > bestScore) { bestScore = scores[lag]; bestLag = lag; }
+    }
+    if (bestLag <= 0) return 0;
+
+    // параболическое уточнение
+    let refinedLag = bestLag;
+    if (bestLag > minLag && bestLag < maxLag) {
+      const y0 = scores[bestLag - 1];
+      const y1 = scores[bestLag];
+      const y2 = scores[bestLag + 1];
+      const denom = y0 - 2 * y1 + y2;
+      if (Math.abs(denom) > 1e-12) {
+        const delta = 0.5 * (y0 - y2) / denom;
+        if (Math.abs(delta) < 1) refinedLag = bestLag + delta;
+      }
+    }
+    let bpm = 60 / (refinedLag * hopSec);
+    // приводим в типичный диапазон
+    while (bpm < 70) bpm *= 2;
+    while (bpm > 180) bpm /= 2;
+    return Math.round(bpm * 100) / 100;
+  }
+
   function safePlay(deck) {
     const go = () => {
       const p = deck.audio.play();
@@ -505,14 +705,9 @@
   function createDeck(letter) {
     const audio = $('audio' + letter);
     audio.preload = 'auto';
-
-    // КЛЮЧЕВОЙ ФИКС ДЛЯ iOS:
-    // preservesPitch = false убирает «стоп» при изменении playbackRate.
-    // Тон теперь компенсируем в worklet (см. applyParams).
     audio.preservesPitch = false;
     audio.mozPreservesPitch = false;
     audio.webkitPreservesPitch = false;
-    try { audio.preservesPitch = false; } catch (e) {}
 
     const srcNode = ctx.createMediaElementSource(audio);
 
@@ -542,7 +737,6 @@
     const xGain = ctx.createGain();
     xGain.gain.value = Math.SQRT1_2;
 
-    // цепочка: src → (pitch) → flanger → phaser → vol → xfader → master
     const preFx = pitchNode || srcNode;
     preFx.connect(flanger.input);
     flanger.output.connect(phaser.input);
@@ -559,9 +753,14 @@
       canvas, bgCanvas, g: canvas.getContext('2d'),
       tempo: 0, key: 0, keyLock: false,
       lastRate: 1,
+      _paramsDirty: false,
       peaks: null, duration: 0,
       seeking: false, seekTimer: null,
-      file: null, url: null
+      file: null, url: null,
+      bpm: 0, beatOffset: 0,
+      nudgeFactor: 1,
+      tapTimes: [],
+      _autoBpm: true
     };
 
     const els = {
@@ -581,7 +780,13 @@
       file: $('file' + letter),
       clone: $('clone' + letter),
       flanger: $('flanger' + letter),
-      phaser: $('phaser' + letter)
+      phaser: $('phaser' + letter),
+      bpm: $('bpm' + letter),
+      tap: $('tap' + letter),
+      grid: $('grid' + letter),
+      x2: $('x2' + letter),
+      d2: $('d2' + letter),
+      nudge: $('nudge' + letter)
     };
     deck.els = els;
 
@@ -627,21 +832,21 @@
     els.tempo.addEventListener('input', () => {
       deck.tempo = parseFloat(els.tempo.value);
       els.tempoVal.textContent = (deck.tempo >= 0 ? '+' : '') + deck.tempo.toFixed(1) + '%';
-      applyParams(deck);
+      deck._paramsDirty = true;
     });
 
     /* ---- KEY ---- */
     els.key.addEventListener('input', () => {
       deck.key = parseInt(els.key.value, 10);
       els.keyVal.textContent = (deck.key >= 0 ? '+' : '') + deck.key + ' st';
-      applyParams(deck);
+      deck._paramsDirty = true;
     });
 
     /* ---- KEY LOCK ---- */
     els.lock.addEventListener('click', () => {
       deck.keyLock = !deck.keyLock;
       els.lock.classList.toggle('on', deck.keyLock);
-      applyParams(deck);
+      deck._paramsDirty = true;
     });
 
     /* ---- SYNC ---- */
@@ -651,7 +856,7 @@
       deck.tempo = other.tempo;
       els.tempo.value = deck.tempo;
       els.tempoVal.textContent = (deck.tempo >= 0 ? '+' : '') + deck.tempo.toFixed(1) + '%';
-      applyParams(deck);
+      deck._paramsDirty = true;
     });
 
     /* ---- RESET ---- */
@@ -662,10 +867,10 @@
       els.tempoVal.textContent = '0.0%';
       els.keyVal.textContent = '0 st';
       els.lock.classList.remove('on');
-      applyParams(deck);
+      deck._paramsDirty = true;
     });
 
-    /* ---- CLONE: скопировать трек на другую деку ---- */
+    /* ---- CLONE ---- */
     els.clone.addEventListener('click', () => {
       const other = decks[letter === 'A' ? 'B' : 'A'];
       if (!other) return;
@@ -674,18 +879,81 @@
       setTimeout(() => els.clone.classList.remove('flash'), 260);
     });
 
-    /* ---- FLANGER ---- */
+    /* ---- ЭФФЕКТЫ ---- */
     els.flanger.addEventListener('click', () => {
       deck.flangerOn = !deck.flangerOn;
       els.flanger.classList.toggle('on', deck.flangerOn);
       deck.flangerOn ? deck.flanger.on() : deck.flanger.off();
     });
-
-    /* ---- PHASER ---- */
     els.phaser.addEventListener('click', () => {
       deck.phaserOn = !deck.phaserOn;
       els.phaser.classList.toggle('on', deck.phaserOn);
       deck.phaserOn ? deck.phaser.on() : deck.phaser.off();
+    });
+
+    /* ---- BPM ---- */
+    els.bpm.addEventListener('input', () => {
+      const v = parseFloat(els.bpm.value);
+      if (isFinite(v) && v >= 30 && v <= 300) {
+        deck.bpm = v;
+        deck._autoBpm = false;
+        renderBackground(deck);
+      } else if (els.bpm.value === '') {
+        deck.bpm = 0;
+        renderBackground(deck);
+      }
+    });
+
+    /* ---- TAP ---- */
+    els.tap.addEventListener('click', () => {
+      const now = performance.now();
+      deck.tapTimes.push(now);
+      if (deck.tapTimes.length > 6) deck.tapTimes.shift();
+      if (deck.tapTimes.length >= 3) {
+        // средний интервал между последними тапами
+        let acc = 0;
+        for (let i = 1; i < deck.tapTimes.length; i++) {
+          acc += deck.tapTimes[i] - deck.tapTimes[i - 1];
+        }
+        const avg = acc / (deck.tapTimes.length - 1);
+        if (avg > 250 && avg < 2000) {
+          const bpm = Math.round((60000 / avg) * 100) / 100;
+          setBpm(deck, bpm);
+        }
+      }
+    });
+
+    /* ---- GRID ---- */
+    els.grid.addEventListener('click', () => {
+      if (!deck.bpm) {
+        flashStatus('Сначала BPM (TAP или авто)');
+        return;
+      }
+      deck.beatOffset = deck.audio.currentTime || 0;
+      renderBackground(deck);
+      flashStatus('GRID: ' + fmt(deck.beatOffset));
+    });
+
+    /* ---- ×2 / ÷2 ---- */
+    els.x2.addEventListener('click', () => {
+      if (deck.bpm) setBpm(deck, Math.min(300, deck.bpm * 2));
+    });
+    els.d2.addEventListener('click', () => {
+      if (deck.bpm) setBpm(deck, Math.max(30, deck.bpm / 2));
+    });
+
+    /* ---- BEAT JUMP ---- */
+    $('deck' + letter).querySelectorAll('.beatrow .btn.abs').forEach(btn => {
+      btn.addEventListener('click', () => {
+        beatJump(deck, parseFloat(btn.dataset.beats));
+      });
+    });
+
+    /* ---- NUDGE ---- */
+    els.nudge.addEventListener('input', () => {
+      const v = parseFloat(els.nudge.value);
+      deck.nudgeFactor = 1 + (v / 100) * 0.08;
+      deck._paramsDirty = true;
     });
 
     /* ---- VOLUME ---- */
@@ -706,31 +974,55 @@
     return deck;
   }
 
-  /* ---- применение темпа/тональности ---- */
-  function applyParams(deck) {
-    const rate = Math.max(0.25, Math.min(4, 1 + deck.tempo / 100));
+  /* ---- установка BPM (программно) ---- */
+  function setBpm(deck, bpm) {
+    deck.bpm = bpm;
+    deck._autoBpm = false;
+    deck.els.bpm.value = bpm ? bpm.toFixed(2) : '';
+    renderBackground(deck);
+  }
 
-    // чтобы не дёргать playbackRate на каждом пикселе слайдера
-    if (Math.abs(rate - deck.lastRate) > 0.0001) {
+  /* ---- beat jump ---- */
+  function beatJump(deck, beats) {
+    if (!deck.bpm || !deck.duration) {
+      flashStatus('Нужен BPM');
+      return;
+    }
+    const beatLen = 60 / deck.bpm;
+    const delta = beats * beatLen;
+    let target = (deck.audio.currentTime || 0) + delta;
+    target = Math.max(0, Math.min(deck.duration - 0.05, target));
+    try { deck.audio.currentTime = target; } catch (e) {}
+    // если играет — seek может дать краткий щелчок; это ожидаемо для «рубки»
+  }
+
+  /* ---- применение параметров ---- */
+  function applyParams(deck) {
+    const baseRate = Math.max(0.25, Math.min(4, 1 + deck.tempo / 100));
+    const rate = Math.max(0.25, Math.min(4, baseRate * (deck.nudgeFactor || 1)));
+
+    if (Math.abs(rate - deck.lastRate) > 0.001) {
       deck.lastRate = rate;
       deck.audio.playbackRate = rate;
       deck.audio.defaultPlaybackRate = rate;
     }
 
-    // всегда выключаем нативный preservesPitch (iOS-фикс)
     deck.audio.preservesPitch = false;
     deck.audio.mozPreservesPitch = false;
     deck.audio.webkitPreservesPitch = false;
 
-    // KEY LOCK: компенсируем падение тона из-за playbackRate в worklet
     if (deck.pitchNode) {
       const semis = deck.key + (deck.keyLock ? -12 * Math.log2(rate) : 0);
       const ratio = Math.max(0.25, Math.min(4, Math.pow(2, semis / 12)));
-      deck.pitchNode.parameters.get('pitch').value = ratio;
+      const param = deck.pitchNode.parameters.get('pitch');
+      try {
+        param.setTargetAtTime(ratio, ctx.currentTime, 0.02);
+      } catch (e) {
+        param.value = ratio;
+      }
     }
   }
 
-  /* ---- кнопка play ---- */
   function updatePlayButton(deck) {
     const p = deck.els.play;
     if (deck.audio.paused) {
@@ -750,11 +1042,20 @@
     deck.url = url;
     deck.file = file;
 
+    if (!opts.keepGrid) {
+      deck.bpm = 0;
+      deck.beatOffset = 0;
+      deck._autoBpm = true;
+      deck.els.bpm.value = '';
+    } else {
+      deck._autoBpm = false;
+    }
+
     deck.audio.pause();
     deck.audio.src = url;
     deck.audio.load();
 
-    const cleanName = (file.name || 'audio').replace(/\.[^.]+$/, '');
+    const cleanName = opts.name || (file.name || 'audio').replace(/\.[^.]+$/, '');
     deck.els.name.textContent = cleanName;
     deck.peaks = null;
     renderBackground(deck);
@@ -766,7 +1067,10 @@
       applyParams(deck);
       updatePlayButton(deck);
 
-      const startPos = opts.startPos ? Math.min(opts.startPos, Math.max(0, deck.duration - 0.05)) : 0;
+      const startPos = opts.startPos
+        ? Math.min(opts.startPos, Math.max(0, deck.duration - 0.05))
+        : 0;
+
       if (startPos > 0) {
         deck.audio.currentTime = startPos;
         if (opts.autoPlay) {
@@ -783,24 +1087,30 @@
 
     applyParams(deck);
     updatePlayButton(deck);
-    decodeWaveform(deck, file);
+    decodeWaveform(deck, file, !opts.keepGrid);
 
     if (ctx.state === 'suspended') { try { ctx.resume(); } catch (e) {} }
   }
 
-  /* ---- клонирование трека на другую деку (с мгновенным стартом) ---- */
+  /* ---- клонирование с прецизионным синком ---- */
   function cloneTrack(from, to) {
     if (!from.file) return;
 
-    const pos = from.audio.currentTime || 0;
+    const t0 = performance.now();
+    const pos0 = from.audio.currentTime || 0;
+    const rate = from.audio.playbackRate || 1;
     const wasPlaying = !from.audio.paused;
 
-    // 1) копируем все настройки
+    // 1) настройки
     to.tempo = from.tempo;
     to.key = from.key;
     to.keyLock = from.keyLock;
     to.flangerOn = from.flangerOn;
     to.phaserOn = from.phaserOn;
+    to.bpm = from.bpm;
+    to.beatOffset = from.beatOffset;
+    to._autoBpm = false;
+    to.nudgeFactor = 1;
 
     to.els.tempo.value = from.tempo;
     to.els.key.value = from.key;
@@ -809,30 +1119,82 @@
     to.els.lock.classList.toggle('on', from.keyLock);
     to.els.flanger.classList.toggle('on', from.flangerOn);
     to.els.phaser.classList.toggle('on', from.phaserOn);
+    to.els.bpm.value = from.bpm ? from.bpm.toFixed(2) : '';
+    to.els.nudge.value = 0;
     to.els.vol.value = from.els.vol.value;
     to.volGain.gain.value = parseFloat(from.els.vol.value) / 100;
 
     from.flangerOn ? to.flanger.on() : to.flanger.off();
     from.phaserOn  ? to.phaser.on()  : to.phaser.off();
 
-    // 2) грузим тот же файл и запускаем с той же позиции
-    loadFile(to, from.file, { startPos: pos, autoPlay: wasPlaying });
+    // 2) загрузка без сброса сетки
+    loadFile(to, from.file, {
+      keepGrid: true,
+      name: from.els.name.textContent,
+      startPos: 0,
+      autoPlay: false
+    });
+
+    // 3) точный старт
+    to.audio.onloadedmetadata = () => {
+      to.duration = isFinite(to.audio.duration) ? to.audio.duration : 0;
+      to.els.time.textContent = '0:00 / ' + fmt(to.duration);
+      applyParams(to);
+      updatePlayButton(to);
+
+      const elapsedMeta = (performance.now() - t0) / 1000;
+      const targetPos = Math.min(
+        pos0 + elapsedMeta * rate,
+        Math.max(0, to.duration - 0.05)
+      );
+      try { to.audio.currentTime = targetPos; } catch (e) {}
+
+      if (!wasPlaying) return;
+
+      const onSeeked = () => {
+        to.audio.removeEventListener('seeked', onSeeked);
+        safePlay(to);
+
+        let attempt = 0;
+        const syncPass = () => {
+          if (from.audio.paused || to.audio.paused) return;
+          if (attempt++ > 5) return;
+          const drift = from.audio.currentTime - to.audio.currentTime;
+          if (Math.abs(drift) > 0.005 && Math.abs(drift) < 2.0) {
+            try { to.audio.currentTime += drift; } catch (e) {}
+            setTimeout(syncPass, 300);
+          }
+        };
+        setTimeout(syncPass, 250);
+      };
+      to.audio.addEventListener('seeked', onSeeked);
+    };
   }
 
-  /* ---- декодирование волны ---- */
-  async function decodeWaveform(deck, file) {
+  /* ---- волна + авто-BPM ---- */
+  async function decodeWaveform(deck, file, autoBpm) {
     try {
       const ab = await file.arrayBuffer();
       const buf = await ctx.decodeAudioData(ab.slice(0));
       deck.peaks = computePeaks(buf, 400);
       renderBackground(deck);
+
+      if (autoBpm && !deck.bpm) {
+        const bpm = detectBpm(buf);
+        if (bpm > 0) {
+          deck.bpm = bpm;
+          deck._autoBpm = true;
+          deck.els.bpm.value = bpm.toFixed(2);
+          renderBackground(deck);
+        }
+      }
     } catch (e) {
       console.warn('Не удалось декодировать волну:', e);
     }
   }
 
   /* ============================================================
-     ОТРИСОВКА ВОЛНЫ
+     ОТРИСОВКА (волна + сетка)
      ============================================================ */
   const DPR = Math.min(window.devicePixelRatio || 1, 2);
 
@@ -853,28 +1215,49 @@
     g.fillStyle = '#07070d';
     g.fillRect(0, 0, w, h);
 
-    if (!deck.peaks) return;
+    if (deck.peaks) {
+      const n = deck.peaks.length / 2;
+      const mid = h / 2;
+      const color = deck.letter === 'A' ? '#3b82f6' : '#ec4899';
 
-    const n = deck.peaks.length / 2;
-    const mid = h / 2;
-    const color = deck.letter === 'A' ? '#3b82f6' : '#ec4899';
+      g.globalAlpha = 0.85;
+      g.fillStyle = color;
 
-    g.globalAlpha = 0.9;
-    g.fillStyle = color;
+      for (let i = 0; i < n; i++) {
+        const x = (i / n) * w;
+        const bw = Math.max(1, w / n);
+        const min = deck.peaks[i * 2];
+        const max = deck.peaks[i * 2 + 1];
+        const y1 = mid + min * mid * 0.92;
+        const y2 = mid + max * mid * 0.92;
+        g.fillRect(x, Math.min(y1, y2), bw, Math.max(1, Math.abs(y2 - y1)));
+      }
+      g.globalAlpha = 1;
 
-    for (let i = 0; i < n; i++) {
-      const x = (i / n) * w;
-      const bw = Math.max(1, w / n);
-      const min = deck.peaks[i * 2];
-      const max = deck.peaks[i * 2 + 1];
-      const y1 = mid + min * mid * 0.92;
-      const y2 = mid + max * mid * 0.92;
-      g.fillRect(x, Math.min(y1, y2), bw, Math.max(1, Math.abs(y2 - y1)));
+      g.fillStyle = 'rgba(255,255,255,0.06)';
+      g.fillRect(0, mid, w, 1);
     }
-    g.globalAlpha = 1;
 
-    g.fillStyle = 'rgba(255,255,255,0.06)';
-    g.fillRect(0, mid, w, 1);
+    // сетка по долям
+    if (deck.bpm > 0 && deck.duration > 0) {
+      const beatLen = 60 / deck.bpm;
+      const off = deck.beatOffset || 0;
+      const firstIdx = Math.max(0, Math.floor((0 - off) / beatLen));
+      const lastIdx = Math.floor((deck.duration - off) / beatLen);
+      const color = deck.letter === 'A' ? '59,130,246' : '236,72,153';
+
+      for (let i = firstIdx; i <= lastIdx; i++) {
+        const t = off + i * beatLen;
+        if (t < 0 || t > deck.duration) continue;
+        const x = (t / deck.duration) * w;
+        const major = ((i % 4) + 4) % 4 === 0;
+
+        g.fillStyle = major
+          ? 'rgba(' + color + ',0.8)'
+          : 'rgba(' + color + ',0.35)';
+        g.fillRect(x, 0, major ? 2 : 1, h);
+      }
+    }
   }
 
   function drawWave(deck) {
@@ -908,7 +1291,7 @@
   }
 
   /* ============================================================
-     КРОССФЕЙДЕР (equal-power)
+     КРОССФЕЙДЕР
      ============================================================ */
   const xfader = $('xfader');
   const xfVal = $('xfVal');
@@ -948,6 +1331,149 @@
   });
 
   /* ============================================================
+     ЗАПИСЬ / ВЫГРУЗКА
+     ============================================================ */
+  const recBtn = $('recBtn');
+  const recTime = $('recTime');
+  let mediaRecorder = null;
+  let recChunks = [];
+  let recStart = 0;
+  let recTimer = null;
+  let exportUrl = null;
+  let exportFile = null;
+
+  function pickMime() {
+    if (!window.MediaRecorder) return '';
+    const list = [
+      'audio/webm;codecs=opus',
+      'audio/webm',
+      'audio/mp4;codecs=mp4a.40.2',
+      'audio/mp4',
+      'audio/ogg;codecs=opus'
+    ];
+    for (const t of list) {
+      try {
+        if (MediaRecorder.isTypeSupported(t)) return t;
+      } catch (e) {}
+    }
+    return '';
+  }
+
+  function updateRecTime() {
+    const t = (performance.now() - recStart) / 1000;
+    recTime.textContent = fmt(t);
+  }
+
+  function startRecording() {
+    if (!window.MediaRecorder) {
+      flashStatus('Запись не поддерживается');
+      return;
+    }
+    if (ctx.state === 'suspended') { try { ctx.resume(); } catch (e) {} }
+
+    const mime = pickMime();
+    if (!mime) {
+      flashStatus('Запись не поддерживается');
+      return;
+    }
+
+    try {
+      mediaRecorder = new MediaRecorder(recDest.stream, { mimeType: mime });
+    } catch (e) {
+      try {
+        mediaRecorder = new MediaRecorder(recDest.stream);
+      } catch (e2) {
+        flashStatus('Запись не поддерживается');
+        return;
+      }
+    }
+
+    recChunks = [];
+    mediaRecorder.ondataavailable = (e) => {
+      if (e.data && e.data.size) recChunks.push(e.data);
+    };
+    mediaRecorder.onstop = finishRecording;
+
+    try {
+      mediaRecorder.start(1000);
+    } catch (e) {
+      flashStatus('Запись не запустилась');
+      return;
+    }
+
+    recStart = performance.now();
+    recBtn.classList.add('recording');
+    recBtn.textContent = '■ СТОП';
+    recTimer = setInterval(updateRecTime, 200);
+    updateRecTime();
+  }
+
+  function stopRecording() {
+    if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+      try { mediaRecorder.stop(); } catch (e) {}
+    }
+    clearInterval(recTimer);
+    recBtn.classList.remove('recording');
+    recBtn.textContent = '● ЗАПИСЬ';
+  }
+
+  function finishRecording() {
+    if (!recChunks.length) return;
+
+    const type = (mediaRecorder && mediaRecorder.mimeType) || 'audio/webm';
+    const blob = new Blob(recChunks, { type });
+    recChunks = [];
+
+    const ext = /mp4/.test(type) ? 'm4a' : (/ogg/.test(type) ? 'ogg' : 'webm');
+    const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+    const fileName = 'tgdj-mix-' + stamp + '.' + ext;
+
+    if (exportUrl) { try { URL.revokeObjectURL(exportUrl); } catch (e) {} }
+    exportUrl = URL.createObjectURL(blob);
+    exportFile = new File([blob], fileName, { type });
+
+    $('exportAudio').src = exportUrl;
+    const dl = $('downloadLink');
+    dl.href = exportUrl;
+    dl.download = fileName;
+    $('exportInfo').textContent =
+      fileName + ' · ' + (blob.size / 1024 / 1024).toFixed(2) + ' МБ';
+
+    const shareBtn = $('shareBtn');
+    let canShare = false;
+    try {
+      canShare = !!(navigator.canShare && navigator.canShare({ files: [exportFile] }));
+    } catch (e) {}
+    shareBtn.style.display = canShare ? '' : 'none';
+
+    const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
+    $('exportHint').textContent = isIOS
+      ? 'Если «Скачать» не срабатывает — нажми «Поделиться» или открой аудио, удерживай → «Сохранить в Файлы».'
+      : '';
+
+    $('exportModal').classList.remove('hidden');
+  }
+
+  recBtn.addEventListener('click', () => {
+    if (mediaRecorder && mediaRecorder.state === 'recording') stopRecording();
+    else startRecording();
+  });
+
+  $('closeModal').addEventListener('click', () => {
+    $('exportModal').classList.add('hidden');
+    try { $('exportAudio').pause(); } catch (e) {}
+  });
+
+  $('shareBtn').addEventListener('click', async () => {
+    if (!exportFile) return;
+    try {
+      await navigator.share({ files: [exportFile], title: exportFile.name });
+    } catch (e) {
+      console.warn(e);
+    }
+  });
+
+  /* ============================================================
      КЛАВИАТУРА
      ============================================================ */
   document.addEventListener('keydown', (e) => {
@@ -957,7 +1483,14 @@
     if (k === 'w') $('playB').click();
     if (k === 'a') $('cutA').click();
     if (k === 's') $('cutB').click();
-    if (k ===' ') {e.preventDefault();
+    if (k === 'z') $('cloneA').click();
+    if (k === 'x') $('cloneB').click();
+    if (k === 'f') $('flangerA').click();
+    if (k === 'g') $('phaserA').click();
+    if (k === 'v') $('flangerB').click();
+    if (k === 'b') $('phaserB').click();
+    if (k === ' ') {
+      e.preventDefault();
       if (decks.A && decks.B) {
         const play = decks.A.audio.paused || decks.B.audio.paused;
         [decks.A, decks.B].forEach(d => {
@@ -966,29 +1499,38 @@
         });
       }
     }
-    if (k === 'z') $('cloneA').click();
-    if (k === 'x') $('cloneB').click();
-    if (k === 'f') $('flangerA').click();
-    if (k === 'g') $('phaserA').click();
-    if (k === 'v') $('flangerB').click();
-    if (k === 'b') $('phaserB').click();
   });
+
+  /* ---- сброс NUDGE при отпускании пальца ---- */
+  function resetNudges() {
+    ['A', 'B'].forEach(l => {
+      const d = decks[l];
+      if (d && d.els.nudge.value !== '0') {
+        d.els.nudge.value = '0';
+        d.nudgeFactor = 1;
+        d._paramsDirty = true;
+      }
+    });
+  }
+  document.addEventListener('pointerup', resetNudges);
+  document.addEventListener('touchend', resetNudges, { passive: true });
 
   /* ============================================================
      ГЛАВНЫЙ ЦИКЛ
      ============================================================ */
-  let rafHandle = null;
-  let lastTime = 0;
-
-  function tick(now) {
-    rafHandle = requestAnimationFrame(tick);
-    lastTime = now;
+  function tick() {
+    requestAnimationFrame(tick);
 
     if (decks.A) updateDeck(decks.A);
     if (decks.B) updateDeck(decks.B);
   }
 
   function updateDeck(deck) {
+    if (deck._paramsDirty) {
+      deck._paramsDirty = false;
+      applyParams(deck);
+    }
+
     if (!deck.seeking && deck.duration > 0) {
       const ratio = Math.min(1, Math.max(0, deck.audio.currentTime / deck.duration));
       deck.els.seek.value = Math.round(ratio * 1000);
@@ -1019,9 +1561,8 @@
       ? 'AudioWorklet · готово'
       : 'без питч-шифтера · готово';
 
-    rafHandle = requestAnimationFrame(tick);
+    requestAnimationFrame(tick);
 
-    // разблокировка AudioContext по первому тапу (важно для iOS)
     const unlock = async () => {
       if (ctx.state === 'suspended') { try { await ctx.resume(); } catch (e) {} }
       document.removeEventListener('pointerdown', unlock);
@@ -1031,7 +1572,6 @@
     document.addEventListener('touchstart', unlock, { passive: true });
   }
 
-  /* ---- ресайз / поворот экрана ---- */
   function handleResize() {
     ['A', 'B'].forEach(l => {
       const d = decks[l];
